@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+.models/
+runs/
+.env*
+*.wav
+*.mp3
+.ruff_cache/

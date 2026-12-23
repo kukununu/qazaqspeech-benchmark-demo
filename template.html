@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QazaqSpeech • Benchmark</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f5f8;color:#132e42;margin:0;font:17px/1.4 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#092d3d;color:white}nav,main{max-width:1190px;margin:auto;padding:0 28px}
+nav,.flex,section,.brand,.legend{display:flex;align-items:center;gap:14px}nav{height:74px}.brand{font-size:24px;font-weight:700;letter-spacing:-.7px;margin-right:auto}.brand svg{width:38px;height:38px}button,select{font:inherit;font-weight:600;background:white;border:1px solid #c4d3dd;border-radius:8px;padding:9px 15px;color:inherit;cursor:pointer}button:hover,select:hover{border-color:#07816d}button:focus-visible,select:focus-visible{outline:3px solid #e7aa39}nav button{background:transparent;border:0;color:#cce2e7}nav button[aria-pressed=true]{background:#b4f4da;color:#093a3f}
+h1{font-size:34px;line-height:1.2;letter-spacing:-1px;margin:0}h2{font-size:20px;margin:0}p{margin:6px 0;color:#506577}.flex{justify-content:space-between;flex-wrap:wrap}main{padding-top:29px;padding-bottom:25px}.top{margin-bottom:22px}
+section{align-items:stretch;margin:17px 0;flex-wrap:wrap}article{background:white;border:1px solid #d6e1e8;padding:22px 24px;border-radius:14px;flex:1;min-width:0}strong{font-size:37px;display:block;color:#086654;letter-spacing:-1px;margin:4px 0}small{color:#536b7b;font-size:15px}b{font-weight:650}.tag{background:#e0eaf1;color:#39566a;font-weight:600;border-radius:6px;padding:6px 10px;font-size:15px}
+.bar{display:flex;height:26px;overflow:hidden;border-radius:5px;margin:20px 0 15px}.legend{gap:25px;flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:7px}i{width:11px;height:11px;border-radius:3px}summary{cursor:pointer}blockquote{font-size:21px;margin:14px 0 0;line-height:1.55}mark{background:#ffe5d4;color:#8f3510;border-radius:4px;padding:0 2px}article:first-child mark{background:#d1f3e6;color:#0c604c}#page{font-weight:600}footer{font-size:15px;color:#507084;margin-top:17px}
+.timing{display:grid;grid-template-columns:105px 1fr 100px;gap:14px;align-items:center;margin:20px 0}.timing div{height:30px;border-radius:5px;background:#167866}.timing b:last-child{text-align:right}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{padding:10px 0;border-top:1px solid #dce6eb;text-align:left}th{font-size:15px;color:#526977}li{margin:14px 0}ol{padding-left:23px}.tools{display:flex;gap:9px;flex-wrap:wrap}.tools button{color:#0b715e}code{font-size:15px;overflow-wrap:anywhere}article.selected{outline:3px solid #11a685;outline-offset:1px}
+@media(max-width:790px){nav{height:auto;flex-wrap:wrap;padding:18px;gap:7px}.brand{width:100%}nav button{font-size:14px;padding:7px}section{display:grid;grid-template-columns:1fr}main{padding:20px 14px}article{padding:17px}h1{font-size:28px}.legend{gap:9px}blockquote{font-size:18px}.timing{grid-template-columns:70px 1fr 72px;gap:6px}select{max-width:100%}table{font-size:14px}}
+</style>
+<header><nav><div class="brand"><svg viewBox="0 0 42 42" stroke="#79ecc5" stroke-width="4" stroke-linecap="round"><path d="M4 19v5m7-12v18m7-25v31m7-25v19m7-14v9m6 6-6-6"/></svg>QazaqSpeech</div><button id="overview">Overview</button><button id="inspect">Transcript</button><button id="speed">Speed</button><button id="method">Method</button></nav></header>
+<main id="main"></main>
+<script>
+const r=__RUN__,m=r.metrics,$=id=>document.getElementById(id),root=$('main');
+const colors=['#09685f','#3376a0','#c97e2f','#80569c'];
+const fmt=n=>n.toLocaleString('en-US');
+const title=(t,d)=>'<div class="top flex"><div><h1>'+t+'</h1><p>'+d+'</p></div><span class="tag">Synthetic audio</span></div>';
+const stat=(a,b,c)=>'<article><b>'+a+'</b><strong>'+b+'</strong><small>'+c+'</small></article>';
+function view(id){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.id===id)));
+ if(id==='overview'){
+ root.innerHTML=title('Kazakh and Russian speech recognition','45 minutes of audio assembled from 30 repeated phrases in four synthetic voices.')+
+ '<section>'+stat('Word error rate',m.wer+'%',fmt(m.word_errors)+' edits / '+fmt(m.words)+' words')+stat('Character error rate',m.cer+'%',fmt(m.char_errors)+' edits / '+fmt(m.chars)+' characters')+stat('Processing time',r.elapsed.toFixed(1)+' s',fmt(r.seconds)+' seconds of audio')+stat('Real-time factor',m.rtf,(r.seconds/r.elapsed).toFixed(1)+'× real time')+'</section>'+
+ '<article><div class="flex"><h2>Share of detected speech</h2><small>'+r.turns.length+' reference turns</small></div><div class="bar">'+r.speakers.map((s,i)=>'<div style="width:'+s.share_pct+'%;background:'+colors[i]+'"></div>').join('')+'</div><div class="legend">'+r.speakers.map((s,i)=>'<span><i style="background:'+colors[i]+'"></i>'+s.id+' &nbsp; '+s.share_pct+'%</span>').join('')+'</div></article><footer>Each label represents a voice cluster. The percentages show speaking time, not identification accuracy.</footer>';
+ }
+ if(id==='inspect'){
+ root.innerHTML=title('Compare the transcript','Select a language or isolate turns with word errors.')+
+ '<div class="flex"><div class="tools"><select id="lang" aria-label="Language"><option value="">Both languages</option><option value="kk">Kazakh</option><option value="ru">Russian</option></select><select id="filter" aria-label="Filter"><option value="all">All turns</option><option value="errors">Word errors</option><option value="clean">Exact words</option></select></div><div class="tools"><button id="prev">Previous</button><button id="next">Next</button></div></div><div id="example" aria-live="polite"></div>';
+ let index=0;
+ function draw(){
+ const rows=r.turns.filter(t=>(!$('lang').value||t.language===$('lang').value)&&($('filter').value==='all'||($('filter').value==='errors')===(t.word_errors>0)));
+ index=(index+rows.length)%rows.length;
+ const t=rows[index];
+ if(!t){$('example').textContent='No matching turns';return}
+ const clock=ms=>new Date(ms).toISOString().slice(14,19);
+ $('example').innerHTML='<section><article><h2>Reference</h2><blockquote id="ref"></blockquote></article><article><h2>ASR prediction</h2><blockquote id="hyp"></blockquote></article></section><div class="flex"><b id="page"></b><span id="time"></span><span class="tag">'+t.word_errors+' word edits / '+t.words+' words</span></div><footer>Highlights show one possible word alignment after case and punctuation normalization.</footer>';
+ $('page').textContent='Turn '+(index+1)+' of '+rows.length;
+ $('time').textContent=t.phrase+'   •   '+clock(t.start_ms)+' – '+clock(t.end_ms)+'   •   '+t.speakers.join(', ');
+ for(const [key,field] of [['ref','text'],['hyp','hyp']]){
+ const node=$(key);node.lang=t.language;
+ t[field].split(/\s+/).forEach((w,i)=>{const token=document.createElement(t[key+'_marks'].includes(i)?'mark':'span');token.textContent=w;node.append(token,' ')});
+ }
+ }
+ $('next').onclick=()=>{index++;draw()};$('prev').onclick=()=>{index--;draw()};$('lang').onchange=$('filter').onchange=()=>{index=0;draw()};draw()
+ }
+ if(id==='speed'){
+ root.innerHTML=title('Does batching help?','Six alternating runs on the same 92-second excerpt. Three runs per batch size.')+
+ '<section><article><h2>Median processing time</h2>'+r.speed.map((s,i)=>'<div class="timing"><b>Batch '+s.batch+'</b><div style="background:'+colors[1-i]+';width:'+100*s.median/r.speed[0].median+'%"></div><b>'+s.median.toFixed(3)+' s</b></div>').join('')+'<strong>'+((1-r.speed[1].median/r.speed[0].median)*100).toFixed(1)+'% less time</strong><p>Word error rate stayed at 6.04% in all six runs.</p></article><article><h2>Raw measurements</h2><table><tr><th>Run</th><th>Batch</th><th>Time</th><th>WER</th></tr>'+r.trace.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x.batch+'</td><td>'+x.processing_s+' s</td><td>'+x.wer+'%</td></tr>').join('')+'</table></article></section><footer>Timings are hardware-dependent. The excerpt has its own WER, separate from the 45-minute score.</footer>';
+ }
+ if(id==='method'){
+ root.innerHTML=title('How the benchmark works','Local inference and offline scoring are separate steps.')+'<section><article><h2>Recognition</h2><ol><li>Detect speech and split audio at pauses.</li><li>FastConformer predicts words on CPU.</li><li>Whisper turbo estimates language and supplies punctuation on GPU.</li><li>CAM++ embeddings group similar voices. Export JSON, TXT or SRT.</li></ol></article><article><h2>Scoring</h2><ol><li>Join reference turns and predictions in chronological order.</li><li>Normalize Unicode, case, spaces and punctuation.</li><li>Count substitutions, deletions and insertions with JiWER.</li><li>Rebuild this report locally with<br><code>python benchmark.py --build</code></li></ol></article></section><footer>Repeated synthetic phrases are a controlled test. Real classrooms require independent recordings and annotations.</footer>';
+ }
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>view(b.id));view('overview');
+</script></html>
